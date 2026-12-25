@@ -98,6 +98,27 @@ font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;color:#
 .hide{display:none!important}
 .legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:#93a5c0;margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* natal: luzinhas, neve, gorro e detalhes vermelhos/verdes */
+header{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#c62828,#1e9e5a,#f5b62d,#c62828) 1}
+.hrow{position:relative}
+.natal-luzes{position:fixed;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-around;pointer-events:none;z-index:50}
+.natal-luzes i{width:9px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:7px;position:relative;animation:natal-pisca 1.6s ease-in-out infinite alternate}
+.natal-luzes i::before{content:"";position:absolute;top:-7px;left:50%;width:2px;height:7px;background:#3a4a63;transform:translateX(-50%)}
+.natal-luzes i:nth-child(4n+1){background:#e53935;box-shadow:0 0 12px 3px rgba(229,57,53,.75)}
+.natal-luzes i:nth-child(4n+2){background:#2fd67a;box-shadow:0 0 12px 3px rgba(47,214,122,.75);animation-delay:.4s}
+.natal-luzes i:nth-child(4n+3){background:#f5b62d;box-shadow:0 0 12px 3px rgba(245,182,45,.8);animation-delay:.8s}
+.natal-luzes i:nth-child(4n){background:#4fc3f7;box-shadow:0 0 12px 3px rgba(79,195,247,.75);animation-delay:1.2s}
+@keyframes natal-pisca{from{opacity:.45;filter:brightness(.75)}to{opacity:1;filter:brightness(1.25)}}
+#natal-neve{position:fixed;inset:0;pointer-events:none;z-index:49}
+.natal-gorro{position:absolute;top:-14px;left:34px;width:52px;transform:rotate(14deg);pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));z-index:2}
+@media(min-width:640px){.natal-gorro{left:42px;width:60px;top:-16px}}
+.natal-feliz{display:inline-flex;align-items:center;gap:7px;margin:14px 0 0 10px;padding:8px 14px;border-radius:999px;
+background:linear-gradient(90deg,#8e1414,#c62828 45%,#1b7a43);color:#fff;font-weight:700;font-size:14px;
+box-shadow:0 6px 18px rgba(198,40,40,.35);vertical-align:top}
+.updated{color:#7fd6a4}
+@media(prefers-reduced-motion:reduce){.natal-luzes i{animation:none}}
+
 </style></head><body>
 <div class="wrap">
 <header>
@@ -294,4 +315,29 @@ function openPlayer(name){
   +'<div class="body" style="padding-top:12px"><div class="small" style="font-weight:600">Na temporada (API)</div>'+season
   +'<div class="small" style="font-weight:600;margin-top:16px">No histórico salvo ('+mine.length+' partidas)</div>'+histHtml+'</div></div>';
  $('panel').scrollIntoView({behavior:'smooth',block:'start'});}
-</script></body></html>
+</script>
+<script>
+/* natal: luzinhas, gorro no escudo, selo e neve suave */
+(function(){
+ var luzes=document.createElement('div');luzes.className='natal-luzes';luzes.setAttribute('aria-hidden','true');
+ for(var i=0;i<28;i++)luzes.appendChild(document.createElement('i'));
+ document.body.appendChild(luzes);
+ var hrow=document.querySelector('.hrow');
+ if(hrow){var gorro=document.createElement('div');gorro.className='natal-gorro';gorro.setAttribute('aria-hidden','true');
+  gorro.innerHTML='<svg viewBox="0 0 100 80"><path d="M18 66 Q30 14 78 10 Q58 26 62 44 Q82 40 84 58 L82 66 Z" fill="#c62828"/><circle cx="80" cy="12" r="10" fill="#fff"/><rect x="12" y="62" width="76" height="15" rx="7.5" fill="#fff"/></svg>';
+  hrow.appendChild(gorro);}
+ var insta=document.querySelector('.insta');
+ if(insta){var selo=document.createElement('span');selo.className='natal-feliz';selo.textContent='🎄 Feliz Natal!';insta.after(selo);}
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ var cv=document.createElement('canvas');cv.id='natal-neve';cv.setAttribute('aria-hidden','true');
+ document.body.appendChild(cv);var ctx=cv.getContext('2d'),W,H,flakes=[];
+ function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+ size();addEventListener('resize',size);
+ for(var j=0;j<70;j++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.2,s:.25+Math.random()*.7,p:Math.random()*6.28});
+ (function tick(t){ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.85)';
+  flakes.forEach(function(f){f.y+=f.s/H*1.4;if(f.y>1){f.y=-.01;f.x=Math.random();}
+   var x=f.x*W+Math.sin(t/1400+f.p)*14;ctx.beginPath();ctx.arc(x,f.y*H,f.r,0,6.29);ctx.fill();});
+  if(!document.hidden)requestAnimationFrame(tick);else setTimeout(function(){requestAnimationFrame(tick);},800);})(0);
+})();
+</script>
+</body></html>
